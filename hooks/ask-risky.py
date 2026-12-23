@@ -56,6 +56,26 @@ def current_branch(where):
         return ""
 
 
+def repo(where):
+    """The repo root, so that "cd web" keeps the branch switched to before it."""
+    try:
+        return subprocess.run(["git", "-C", where, "rev-parse", "--show-toplevel"],
+                              capture_output=True, text=True, timeout=3).stdout.strip() or where
+    except (OSError, subprocess.TimeoutExpired):
+        return where
+
+
+def is_branch(where, name):
+    for ref in ("refs/heads/", "refs/remotes/origin/"):
+        try:
+            if not subprocess.run(["git", "-C", where, "rev-parse", "--verify", "-q", ref + name],
+                                  capture_output=True, timeout=3).returncode:
+                return True
+        except (OSError, subprocess.TimeoutExpired):
+            pass
+    return False
+
+
 def join(base, path):
     # "$REPO" or "$(...)" can't be resolved here; stay where we are
     path = os.path.expandvars(os.path.expanduser(path))
@@ -101,8 +121,8 @@ def risky(cmd, cwd):
             plain = [a for a in args if not a.startswith("-")]
             if sub in ("switch", "checkout") and not unknown and "--" not in args and plain and plain[0] != ".":
                 # "checkout <file>" looks like a switch; only believe it for a branch that exists or is being made
-                if sub == "switch" or set(args) & {"-b", "-B"} or plain[0] in MAIN or "." not in plain[0]:
-                    switched[where] = plain[0]
+                if sub == "switch" or set(args) & {"-b", "-B"} or plain[0] in MAIN or is_branch(where, plain[0]):
+                    switched[repo(where)] = plain[0]
             elif sub == "commit":
                 skip = False
                 for a in args:
@@ -129,7 +149,7 @@ def risky(cmd, cwd):
                 targets = [r.lstrip("+").split(":")[-1].replace("refs/heads/", "") for r in refs]
                 # --tags alone pushes no branch; "$(git branch --show-current)" means the current one
                 if (not refs and "--tags" not in args) or any(t == "HEAD" or "$" in t for t in targets):
-                    targets.append(switched.get(where) or current_branch(where))
+                    targets.append(switched.get(repo(where)) or current_branch(where))
                 if set(targets) & set(MAIN):
                     return True
     return False

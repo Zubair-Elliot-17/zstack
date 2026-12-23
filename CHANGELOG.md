@@ -4,6 +4,9 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed (third review round)
+- Work already in the tree when zstack starts is never committed, stashed or discarded.
+
 ### Fixed (second review round)
 - The ask-before-merge check now parses commands (`hooks/ask-risky.py`, needs `python3`): it catches `--no-verify`/`-n` after a message and more ways to push `main` or merge, without prompting on text that only mentions them.
 - Checkpoint ignores git-ignored files; resume shows the newest log lines and skips committed team files; a "Next action:" appended mid-line is flagged.

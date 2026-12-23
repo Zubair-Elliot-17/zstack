@@ -153,7 +153,7 @@ The lead (your main Claude Code session) picks the lightest mode that fits: **So
 
 ## Install
 
-Requirements: [Claude Code](https://docs.claude.com/en/docs/claude-code), `git`, `gh` (logged in) and `jq`. The hooks run on macOS and Linux; they also ask for your OK before an agent merges, pushes to `main` or uses `--no-verify` (a backstop, not a replacement for branch protection).
+Requirements: [Claude Code](https://docs.claude.com/en/docs/claude-code), `git`, `gh` (logged in) and `jq`. The hooks run on macOS and Linux; they also ask for your OK before a shell command merges, pushes to `main` or uses `--no-verify` (a backstop, not a replacement for branch protection; merges through MCP tools or scripts are not seen).
 
 Install it as a Claude Code plugin:
 

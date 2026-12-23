@@ -27,6 +27,13 @@ run "$t/p" 'git switch main && git pull && git switch -c fix/x && git push -u or
 run "$t/p" 'git push origin --tags' && bad "asked for a tags-only push"
 run "$t/p" 'git -C "$WT" switch -c feat/x && git push' || bad "no ask: a switch elsewhere hid a push from main"
 ( export PROJ="$t/p"; run "$t/p-wt" 'cd "$PROJ" && git push' ) || bad "no ask for cd into main through a variable"
+mkdir -p "$t/p/web"; : > "$t/p/Makefile"
+run "$t/p" 'git switch -c feat/y && cd web && git push -u origin HEAD' && bad "branch switch lost after cd into a subfolder"
+run "$t/p-wt" 'git switch main && cd . && git push' || bad "no ask: switch to main lost after cd"
+g branch release/1.2
+for c in 'git checkout Makefile && git push' 'git checkout web && git push' 'git checkout deleted.py && git push' 'git checkout *.lock && git push'; do run "$t/p" "$c" || bad "no ask: file checkout read as a switch: $c"; done
+run "$t/p" 'git checkout release/1.2 && git push' && bad "asked after leaving main for a dotted branch"
+rm -r "$t/p/web" "$t/p/Makefile"
 run "$t/p" "cd $t/p-wt && git push" && bad "asked for cd into a branch"; run "$t/p" 'git switch -c feat/z && git push -u origin HEAD' && bad "asked after switching to a branch"
 mkdir -p "$t/p/.claude/team"; printf 'Stage: build\n\n## Next action\nship it\n' > "$t/p/.claude/team/STATE.md"
 hook() { jq -n --arg e "$1" --arg d "$2" '{hook_event_name:$e,cwd:$d,session_id:"s1"}' | CLAUDE_PROJECT_DIR="${3:-$2}" "$src/hooks/zstack-guard.sh" 2>&1; }
