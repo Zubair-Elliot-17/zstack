@@ -57,7 +57,7 @@ After three failed hypotheses, stop and report what you ruled out instead of gue
 6. Triage review findings once: correctness, data loss, security and concurrency are fixed now; the rest go to `TODOS.md`.
 
 ## Learnings
-(Optional upgrade: gstack `gstack-learnings-search` and `/learn`.) Keep `.claude/team/learnings.md`: one line per lesson, `pitfall: <what went wrong> → <what to do>` or `pattern: <what worked>`. Read it at the start of every sprint and paste the lines that touch a task into that role's brief. Append to it in Reflect.
+(Optional upgrade: gstack `gstack-learnings-search` and `/learn`.) Keep `.claude/team/learnings.md`: one line per lesson, `cue: <when it applies> | lesson: <what to do> | evidence: <SHA, log entry or PR>`. No evidence, no lesson; replace a lesson that later evidence contradicts. Read it at the start of every sprint and paste the lines that touch a task into that role's brief. Append to it in Reflect.
 
 ## Retro
 (Optional upgrade: gstack `/retro`.) Using `git log --since` for the milestone and the role logs, write: what shipped (PRs, commits), what slowed us down (rework, failed gates, waiting), what to change next sprint. Promote durable lessons to learnings.

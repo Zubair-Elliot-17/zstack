@@ -4,6 +4,12 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+- `z-reflect` probes a proposed team change on a past task (with and without it, judged blind) before suggesting it, and records rejected ones. Method adapted from [Harness²](https://github.com/google-research/harness2); no code copied.
+
+### Changed
+- Learnings are `cue | lesson | evidence` lines; a lesson without evidence isn't saved.
+
 ## [0.2.2] - 2026-11-18
 
 ### Changed
