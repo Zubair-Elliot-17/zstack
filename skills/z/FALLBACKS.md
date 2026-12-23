@@ -50,9 +50,9 @@ After three failed hypotheses, stop and report what you ruled out instead of gue
 ## Ship checklist
 (Optional upgrade: gstack `/ship`.) Do by hand, in order:
 1. `git fetch`; merge or rebase the base branch; fix conflicts.
-2. Run the `Verify:` commands on the branch head and read the output.
+2. `git status --porcelain` must be empty (commit test files too). Run the `Verify:` commands on the branch head and read the output.
 3. Check README, docs and CHANGELOG against the diff.
-4. Run the pre-PR review (`/z` rules).
+4. Run the pre-PR review (`/z` rules), unless z-review or z-iterate already ran it and only re-checked fixes were added since.
 5. Push the feature branch; open the PR with what changed, why, and each acceptance criterion as PASS / MANUAL-PASS / CARRIED @ sha. Pending manual rows go in a `- [ ]` list; keep the PR draft while any are pending.
 6. Triage review findings once: correctness, data loss, security and concurrency are fixed now; the rest go to `TODOS.md`.
 

@@ -34,4 +34,4 @@ Don't load skills that don't apply to this task. Say which skills you used in yo
 
 ## Saving progress
 
-After each task you finish (and before stopping for any reason), append an entry to `.claude/team/logs/tester.md` in the project root: `## <YYYY-MM-DD HH:MM> <task>`, then what you did, files changed, test results, and what you would do next. Only write to your own log; the lead owns `.claude/team/STATE.md`.
+After each task you finish (and before stopping for any reason), append an entry to `.claude/team/logs/tester.md` in the project root: with the header written by the shell, never typed: `## $(date '+%F %H:%M') <task> @ $(git rev-parse --short HEAD)`. Then what you did, files changed, test results (each check as `gate <name> green @<sha> <seconds>s`), and what you would do next. Only write to your own log; the lead owns `.claude/team/STATE.md`.

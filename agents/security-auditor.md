@@ -20,4 +20,4 @@ Don't load skills that don't apply to this task. Say which skills you used in yo
 
 ## Saving progress
 
-After each task you finish (and before stopping for any reason), append an entry to `.claude/team/logs/security-auditor.md` in the project root: `## <YYYY-MM-DD HH:MM> <task>`, then what you did, files changed, test results, and what you would do next. Only write to your own log; the lead owns `.claude/team/STATE.md`.
+You do not write files. End with a report of what you checked, what you found and what is left; the lead logs it.

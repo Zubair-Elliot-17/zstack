@@ -12,6 +12,9 @@ Branch / PR: <branch, open PR #s, CI status; Stacked on: <branch> @ <tip sha> wh
 Running: <role @ SHA since HH:MM, ...> or none
 Live: <URL, or none>
 Previous sprint: <STATE-<milestone>.md, or none>
+Milestone: <short slug used in plan, QA and archive file names>
+Plan: <.claude/team/plan-<milestone>.md, or none>
+Docs: <design doc, research and QA report paths>
 
 ## Next action
 <the single next concrete step, with the exact command if there is one>
