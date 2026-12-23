@@ -41,6 +41,7 @@ After every stage or big task, and at least every 30 minutes: update STATE.md an
 5. Keep scaffolding light for strong models (arXiv 2609.20804).
 6. Honest work: a report is a claim until the lead re-runs it; gates are never weakened to get green without the user's OK; approved acceptance criteria are frozen (`plan-<m>.approved.md`).
 7. Learn across sprints: the project's learnings (`.claude/team/learnings.md`) go into every plan, build and ship brief.
+8. Test a change to the team before keeping it: same past task with and without it, judged blind (`z-reflect` step 3; idea from [Harness²](https://github.com/google-research/harness2), arXiv 2610.14224).
 
 ## Thesis mode
 Projects with `Type: thesis` in STATE.md run the same sprint with academic steps (evidence checks, an examiner rubric, a submission gate). Each stage skill points to `THESIS.md`.
