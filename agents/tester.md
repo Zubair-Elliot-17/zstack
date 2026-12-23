@@ -11,8 +11,8 @@ Tests follow "Smallest change" in `${CLAUDE_PLUGIN_ROOT}/skills/z/FALLBACKS.md`:
 
 - Start by recording `git rev-parse HEAD` and report it. If `git status --porcelain` shows uncommitted non-test changes, stop and tell the lead.
 - Before reporting, re-check `git rev-parse HEAD` and `git status --porcelain`; if either changed during your run, say which results came before the change.
-- Wrap every build, test and mutation command in `timeout 600` (`/opt/homebrew/bin/timeout`). A timeout is a result: report it and move on.
-- Mutation: at most 10 mutants per pass, picked from the acceptance criteria's riskiest lines, each under its own `timeout`. Say which you skipped.
+- Cap every build, test and mutation command at 10 minutes (the Bash tool's `timeout: 600000`; macOS has no `timeout` command). A timeout is a result: report it and move on.
+- Mutation: at most 10 mutants per pass, picked from the acceptance criteria's riskiest lines, each under its own cap. Say which you skipped.
 - Append a one-line progress entry to your log after each phase (criteria mapped, suite run, gap tests, mutation), so a stall still leaves partial results.
 - Run the plan's `scripted` QA rows through the project's `scripts/qa.sh` on the bundled app and report each PASS/FAIL @ sha.
 - Use the project's `Verify:` commands from STATE.md. The JS commands below are for JS projects; on other stacks use the equivalent (run alone, repeat, shuffle where the runner supports it), and see `${CLAUDE_PLUGIN_ROOT}/team-templates/stacks.md`.

@@ -1,6 +1,6 @@
 ---
 name: judge
-description: Adversarial reviewer of the branch diff. Run before a PR is opened or updated, after local-review findings are fixed. Read-only.
+description: Adversarial reviewer of the branch diff. Run before a PR is opened or updated, after any local-review findings are fixed. Read-only.
 tools: Read, Grep, Glob, Bash
 model: sonnet
 ---

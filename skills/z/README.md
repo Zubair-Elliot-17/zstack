@@ -12,11 +12,11 @@ STATE.md `Autonomy: full` (default) means the lead decides, answers any optional
 | Think | researcher | `/office-hours` | research notes, design doc path |
 | Plan | planner | `/autoplan` or `/plan-eng-review` (+ `/plan-design-review` for UI) | spec + task list in STATE.md |
 | Build | implementer, or frontend-dev + backend-dev (Team mode) | `mattpocock-skills:tdd`, `/investigate` | code, role logs |
-| Review | reviewer + security-auditor + tester (parallel), then local-review + judge | gate check (or `gstack-gate-diff`); `/review` (report only) or `/cso` on request | findings → implementer fixes |
+| Review | reviewer + security-auditor + tester (parallel), then judge | gate check (or `gstack-gate-diff`); `/review` (report only) or `/cso` on request | findings → implementer fixes |
 | Test | tester | `/qa-only` (report only); `z-test/shots.py` (1440/390/320, Chromium + WebKit) | QA report, screenshots |
 | Ship | lead | `/ship`, then `/land-and-deploy`, `/canary` on request | PR, deploy check |
 | Reflect | researcher | `/retro`, `/learn` | team-improvements.md, archived STATE-<m>.md |
-| Iterate (quick lane) | lead, + reviewer if non-trivial, then local-review + judge | `/investigate` for bugs; `z-test/shots.py` | one PR per change |
+| Iterate (quick lane) | lead, + reviewer if non-trivial, then judge | `/investigate` for bugs; `z-test/shots.py` | one PR per change |
 
 ## Modes
 The lead picks the lightest that fits:
@@ -34,14 +34,14 @@ After every stage or big task, and at least every 30 minutes: update STATE.md (o
 - `~/.claude/research/` — researcher findings and team improvement proposals.
 
 ## Principles (influenced by gstack's ETHOS and published agent research)
-1. Search before building: researcher checks what exists first.
+1. Search before building: when there is a real question, the researcher checks what exists first.
 2. Within the task, do it completely (tests, edge cases, error paths). Outside the task, change nothing; list it as separate scope. Where "do it completely" and "change only what is needed" seem to conflict, the task boundary in STATE.md decides.
-3. The user owns direction, merges and first deploys. With `Autonomy: full` the lead makes every other call, logs it, and shows finished results; it runs commands itself instead of handing them over.
+3. The user owns direction, merges and deploys. With `Autonomy: full` the lead makes every other call, logs it, and shows finished results; it runs commands itself instead of handing them over.
 4. One writer per file; parallelise only independent work (Google "scaling agent systems").
 5. Keep scaffolding light for strong models (arXiv 2609.20804).
 6. Honest work: a report is a claim until the lead re-runs it; gates are never weakened to get green without the user's OK; approved acceptance criteria are frozen (`plan-<m>.approved.md`).
 7. Learn across sprints: the project's learnings (`.claude/team/learnings.md`) go into every plan, build and ship brief.
-8. Test a change to the team before keeping it: same past task with and without it, judged blind (`z-reflect` step 3; idea from [Harness²](https://github.com/google-research/harness2), arXiv 2610.14224).
+8. Test the top change to the team each sprint before keeping it: same past task with and without it, judged blind (`z-reflect` step 3; idea from [Harness²](https://github.com/google-research/harness2), arXiv 2610.14224).
 
 ## Thesis mode
 Projects with `Type: thesis` in STATE.md run the same sprint with academic steps (evidence checks, an examiner rubric, a submission gate). Each stage skill points to `THESIS.md`.

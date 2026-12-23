@@ -16,12 +16,12 @@ It's built from plain Markdown skills and agent definitions. You can read each o
 
 ## Quick start
 
-You need [Claude Code](https://docs.claude.com/en/docs/claude-code), `git`, `gh` (logged in) and `jq`. No other skill or tool is needed. (The hooks assume macOS; see [Install](#install) for Linux.)
+You need [Claude Code](https://docs.claude.com/en/docs/claude-code), `git`, `gh` (logged in) and `jq`. No other skill or tool is needed. Your project needs a GitHub remote and at least one commit.
 
 ```bash
 claude plugin marketplace add Zubair-Elliot-17/zstack
 claude plugin install zstack@zstack
-cd ~/my-app   # any git project
+cd ~/my-app   # a git project with a GitHub remote
 claude
 ```
 
@@ -31,22 +31,26 @@ Then, inside Claude Code:
 > /zstack:z build a habit tracker with streaks
 ```
 
-`/zstack:z` creates `.claude/team/STATE.md` (kept out of git), picks the full sprint or the quick lane, and starts working. Close the terminal whenever you like: a new session loads the saved state automatically, and `/zstack:z` resumes at the *Next action*. For a one-off fix, `/zstack:z-iterate fix the login redirect` goes straight to a verified PR. Run `/zstack:z doctor` to see which optional tools are present. Hooks, Linux notes and optional tools are under [Install](#install). (Skill names below are shown without the `zstack:` prefix.)
+`/zstack:z` creates `.claude/team/STATE.md` (kept out of git), picks the full sprint or the quick lane, and starts working. Close the terminal whenever you like: a new session loads the saved state automatically, and `/zstack:z` resumes at the *Next action*. For a one-off fix, `/zstack:z-iterate fix the login redirect` goes straight to a verified PR. Run `/zstack:z doctor` to check requirements and optional tools. Hooks, Linux notes and optional tools are under [Install](#install). (Skill names below are shown without the `zstack:` prefix.)
+
+**It works without asking by default** (`Autonomy: full`): it commits, pushes a feature branch and opens a PR on its own. Merging and deploying still need your OK. Say "guided" to approve each step. The `researcher` also opens a few browser tabs to show its sources.
 
 ---
 
 ## See it work
 
-`/zstack:z doctor` lists the optional tools it found (a snapshot from one machine; yours will differ, and nothing is required):
+`/zstack:z doctor` checks the requirements and lists the optional tools it found (a snapshot from one machine; yours will differ):
 
 ```text
+zstack requires:
+  present   git                    branches, PRs
+  present   jq                     hooks (guards and checkpoint nudges are off without it)
+  present   gh login               PRs and sync
 zstack optional tools (built-in steps cover anything missing):
   present   gstack                 /office-hours, /ship, /qa-only, /retro...
   present   ponytail               stricter smallest-change rule
   present   mattpocock-skills      tdd, diagnosing-bugs
   present   ollama                 local-review, local-llm
-  present   jq                     git-readonly guard, local-llm
-  present   gh                     PR sync, ship
   missing   playwright             z-test UI screenshots
 ```
 
@@ -129,7 +133,7 @@ Eleven roles in [`agents/`](agents/):
 | `local-review` | Cheap first pass on the branch diff by a local Ollama model (code files only; docs go straight to the judge). Runs on Haiku. |
 | `judge` | Adversarial reviewer: assumes the diff is wrong, one line per finding. Runs on Sonnet. A hook (`hooks/git-readonly.sh`) limits its Bash to `git diff`, `status`, `log` and `show`. |
 
-Before a PR is opened, the stages run `local-review` on the branch diff, fix the obvious findings, then run `judge`. The local review is a cheap first pass, not a replacement for the judge. Everyone who writes code follows the built-in smallest-change rule ([Ponytail](https://github.com/DietrichGebert/ponytail) replaces it if installed), and every plan says what the change does for user, developer and agent experience. These rules live in [`skills/z/SKILL.md`](skills/z/SKILL.md).
+Before a PR is opened, the stages run `judge` on the branch diff. `local-review` is an optional first pass you can ask for. Everyone who writes code follows the built-in smallest-change rule ([Ponytail](https://github.com/DietrichGebert/ponytail) replaces it if installed), and every plan says what the change does for user, developer and agent experience. These rules live in [`skills/z/SKILL.md`](skills/z/SKILL.md).
 
 ### Model tiers (optional)
 
@@ -160,7 +164,7 @@ claude plugin install zstack@zstack
 The skills are then namespaced: run `/zstack:z` to start (or resume) a sprint. The hooks load by themselves:
 
 - **`team-resume.sh`** (SessionStart) loads the saved STATE.md and the latest role-log entries, so a new session picks up where the last one stopped.
-- **`zstack-guard.sh`** (UserPromptSubmit + Stop) nudges you into `/zstack:z` for projects under `~/claude-work/projects/` (override with `ZSTACK_PROJECTS`) and asks for a checkpoint when STATE.md is more than 30 minutes old and files have changed.
+- **`zstack-guard.sh`** (UserPromptSubmit + Stop) nudges you into `/zstack:z` for projects under `~/claude-work/projects/` (override with `ZSTACK_PROJECTS`) and, in any project with a STATE.md, asks for a checkpoint when STATE.md is more than 30 minutes old and files have changed.
 - **`git-readonly.sh`** (PreToolUse on Bash) limits the `judge` and `local-review` roles to read-only git commands. It lets every other agent and your main session through.
 
 Without the plugin system, `./install.sh` copies everything into `~/.claude` (names are then un-namespaced: `/z`) and prints the hook block to merge into `settings.json`.
@@ -174,11 +178,11 @@ Nothing here is required. Every stage has a built-in version (`skills/z/FALLBACK
 - Skills the agents use when present: `coding-standards`, `react-patterns`, `api-design`, `frontend-a11y`, `postgres-patterns`
 - [Playwright](https://playwright.dev/python/) for `skills/z-test/shots.py`
 - Xcode Command Line Tools and Accessibility for your terminal, for `team-templates/macui/` (synthetic UI QA of native Mac apps; see its README)
-- [Ollama](https://ollama.com) for the local model. Download the two models zstack uses: `ollama pull qwen3.5:9b` (first-pass code review in `scripts/ollama-review.sh`; set `OLLAMA_REVIEW_MODEL` to use another model) and `ollama pull qwen3.5:4b` (log and page summaries in `scripts/local-llm`). Then put the helper on your PATH: `mkdir -p ~/.local/bin && ln -s ~/.claude/scripts/local-llm ~/.local/bin/local-llm`. It needs `jq` and `curl`; `--url` uses macOS `textutil` and `--yt` needs `yt-dlp`. Without Ollama or the model, `local-review` prints why it skipped and you go straight to `judge`, and Claude reads long logs itself.
+- [Ollama](https://ollama.com) for the local model. Download the two models zstack uses: `ollama pull qwen3.5:9b` (first-pass code review in `scripts/ollama-review.sh`; set `OLLAMA_REVIEW_MODEL` to use another model) and `ollama pull qwen3.5:4b` (log and page summaries in `scripts/local-llm`). With the manual install, put the helper on your PATH (plugin users: the script is `scripts/local-llm` inside the plugin folder): `mkdir -p ~/.local/bin && ln -s ~/.claude/scripts/local-llm ~/.local/bin/local-llm`. It needs `jq` and `curl`; `--url` uses macOS `textutil` and `--yt` needs `yt-dlp`. Without Ollama or the model, `local-review` prints why it skipped and you go straight to `judge`, and Claude reads long logs itself.
 
 ## Make it yours
 
-Every stage is one short `SKILL.md` under `skills/z-*`, and every role is one Markdown file under `agents/`. To change a built-in step, edit `skills/z/FALLBACKS.md`. To change how strict a reviewer is, edit `agents/reviewer.md`. **Forking is encouraged.** The design notes are in [`skills/z/README.md`](skills/z/README.md).
+Every stage is one short `SKILL.md` under `skills/z-*`, and every role is one Markdown file under `agents/`. With the plugin install, edit a fork and add it as your marketplace; editing the installed copy is lost on update. To change a built-in step, edit `skills/z/FALLBACKS.md`. To change how strict a reviewer is, edit `agents/reviewer.md`. **Forking is encouraged.** The design notes are in [`skills/z/README.md`](skills/z/README.md).
 
 ## Contributing
 

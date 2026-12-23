@@ -6,7 +6,7 @@ zstack works with nothing else installed. Some stages can hand a step to an opti
 Whoever writes code does the least that fully solves the task, in this order: skip it if it needn't exist; reuse what the codebase already has; use the standard library or platform; use an installed dependency; then write the minimum. No abstraction, option or "for later" code nobody asked for. Never cut validation at trust boundaries, error handling, security or accessibility. Find every caller, test and fixture the change touches and update them. New non-trivial logic gets one small test. Reviewers flag code that ignores this. (Optional upgrade: the `ponytail` plugin, by DietrichGebert.)
 
 ## Think: sharpen the idea
-(Optional upgrade: gstack `/office-hours`.) With the researcher's findings in hand, write a design note in `docs/designs/<slug>.md`:
+(Optional upgrade: gstack `/office-hours`.) With the researcher's findings (if any) in hand, write a design note in `docs/designs/<slug>.md`:
 1. **Problem** in one sentence, and who has it.
 2. **Evidence** it is real: what people do today, what it costs them.
 3. **Narrowest useful version**: the smallest thing that solves it for one person.
@@ -63,4 +63,4 @@ After three failed hypotheses, stop and report what you ruled out instead of gue
 (Optional upgrade: gstack `/retro`.) Using `git log --since` for the milestone and the role logs, write: what shipped (PRs, commits), what slowed us down (rework, failed gates, waiting), what to change next sprint. Promote durable lessons to learnings.
 
 ## Local helper tools
-`local-llm` and `local-review` need Ollama. Without it, read logs yourself and go straight to `judge`.
+`local-llm` and `local-review` need Ollama. Without it, read logs yourself; `local-review` is optional anyway.

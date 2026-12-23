@@ -1,6 +1,6 @@
 ---
 name: local-review
-description: Cheap first-pass review of the branch diff by the local Ollama model. Run before judge, before a PR is opened or updated.
+description: Cheap first-pass review of the branch diff by the local Ollama model. Optional: run only when asked, before judge.
 tools: Bash
 model: haiku
 ---
