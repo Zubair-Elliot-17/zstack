@@ -30,10 +30,13 @@ for f in "$tmp"/f.*; do
   reviewed=$((reviewed + 1))
   LOCAL_LLM_MODEL="$model" LOCAL_LLM_MAX_TOKENS=500 "$(dirname "$0")/local-llm" "$prompt" < "$f" > "$tmp/one" ||
     { echo "ollama-review: model call failed on ${name#diff --git }; the judge covers it"; continue; }
+  # An empty or free-form answer is not a clean review.
+  grep -qiE '(BUG|TEST|STYLE)\**:? |no findings' "$tmp/one" ||
+    { echo "ollama-review: unusable answer for ${name#diff --git }; the judge covers it"; continue; }
   # Keep only finding lines (the model sometimes thinks aloud or adds bullets), one per file:line, at most 5 per file.
   sed -E 's/^[[:space:]]*([-*]|[0-9]+[.)])?[[:space:]]*\**(BUG|TEST|STYLE)\**:?[[:space:]]+/\2 /' "$tmp/one" |
     { grep -E '^(BUG|TEST|STYLE) ' || true; } | awk '{ k = ($2 ~ /:/) ? $2 : $0 } !seen[k]++' | head -5
 done > "$tmp/out"
 [ "$reviewed" -gt 0 ] || [ -s "$tmp/out" ] || { echo "ollama-review: only docs or generated files changed ($skipped), nothing reviewed"; exit 0; }
-[ -s "$tmp/out" ] && cat "$tmp/out" || echo "no findings"
+[ -s "$tmp/out" ] && cat "$tmp/out" || echo "no findings"  # unusable-answer lines land in $tmp/out too
 [ "$skipped" = 0 ] || echo "ollama-review: $skipped docs or generated file(s) not reviewed here; the judge covers them"

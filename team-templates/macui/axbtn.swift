@@ -8,4 +8,4 @@ func kids(_ e: AXUIElement) -> [AXUIElement] { (attr(e, kAXChildrenAttribute) as
 for w in (attr(AXUIElementCreateApplication(pid), kAXWindowsAttribute) as? [AXUIElement]) ?? [] {
     for b in kids(w) where [kAXTitleAttribute, kAXDescriptionAttribute].contains(where: { (attr(b, $0) as? String) == want }) {
         print("press", AXUIElementPerformAction(b, kAXPressAction as CFString).rawValue); exit(0) } }
-print("not found")
+print("not found"); exit(1)

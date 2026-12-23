@@ -13,7 +13,7 @@ for dir in skills agents team-templates hooks scripts; do
     mkdir -p "$(dirname "$target")"
     # ${CLAUDE_PLUGIN_ROOT} only expands inside a plugin, so point it at the install folder here.
     sed "s#\${CLAUDE_PLUGIN_ROOT}#$esc#g" "$src/$dir/$f" > "$tmp"
-    if [ -f "$target" ] && ! cmp -s "$tmp" "$target"; then cp "$target" "$target.bak"; fi
+    if [ -f "$target" ] && [ ! -e "$target.bak" ] && ! cmp -s "$tmp" "$target"; then cp "$target" "$target.bak"; fi
     cp "$tmp" "$target"; chmod 644 "$target"; [ ! -x "$src/$dir/$f" ] || chmod +x "$target"
   done
 done
@@ -25,10 +25,10 @@ zstack installed into $dest.
 Add these hooks to $dest/settings.json (merge with any hooks you already have):
 
   "hooks": {
-    "SessionStart":     [{ "hooks": [{ "type": "command", "command": "$dest/hooks/team-resume.sh", "timeout": 10 }] }],
-    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "$dest/hooks/zstack-guard.sh", "timeout": 5 }] }],
-    "Stop":             [{ "hooks": [{ "type": "command", "command": "$dest/hooks/zstack-guard.sh", "timeout": 5 }] }],
-    "PreToolUse":       [{ "matcher": "Bash", "hooks": [{ "type": "command", "command": "$dest/hooks/git-readonly.sh auto", "timeout": 5 }] }]
+    "SessionStart":     [{ "hooks": [{ "type": "command", "command": "\"$dest/hooks/team-resume.sh\"", "timeout": 10 }] }],
+    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "\"$dest/hooks/zstack-guard.sh\"", "timeout": 5 }] }],
+    "Stop":             [{ "hooks": [{ "type": "command", "command": "\"$dest/hooks/zstack-guard.sh\"", "timeout": 5 }] }],
+    "PreToolUse":       [{ "matcher": "Bash", "hooks": [{ "type": "command", "command": "\"$dest/hooks/git-readonly.sh\" auto", "timeout": 5 }] }]
   }
 
 The PreToolUse entry is what keeps the judge and local-review roles read-only (it replaces the old per-agent hook), so do not skip it.

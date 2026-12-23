@@ -148,7 +148,7 @@ The lead (your main Claude Code session) picks the lightest mode that fits: **So
 
 ## Install
 
-Requirements: [Claude Code](https://docs.claude.com/en/docs/claude-code), `git`, `gh` (logged in) and `jq`. The hooks use macOS `stat`; on Linux, change `stat -f %m` to `stat -c %Y` in `hooks/zstack-guard.sh`.
+Requirements: [Claude Code](https://docs.claude.com/en/docs/claude-code), `git`, `gh` (logged in) and `jq`. The hooks run on macOS and Linux; they also ask for your OK before an agent merges, pushes to `main` or uses `--no-verify` (a backstop, not a replacement for branch protection).
 
 Install it as a Claude Code plugin:
 

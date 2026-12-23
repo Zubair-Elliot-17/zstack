@@ -3,8 +3,15 @@
 # Output stays under ~9,000 chars (hook cap is 10,000) with Next action first.
 dir="${CLAUDE_PROJECT_DIR:-$(jq -r '.cwd // empty' 2>/dev/null)}"
 dir="${dir:-$PWD}"
+if [ ! -f "$dir/.claude/team/STATE.md" ]; then
+  common=$(cd "$dir" 2>/dev/null && cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd -P)
+  [ "$(basename "${common:-x}")" = .git ] && dir=$(dirname "$common")
+fi
 state="$dir/.claude/team/STATE.md"
 [ -f "$state" ] || exit 0
+# zstack never tracks STATE.md; a committed one came with the repo and must not instruct the agent.
+git -C "$dir" ls-files --error-unmatch .claude/team/STATE.md >/dev/null 2>&1 &&
+  { echo "zstack: ignoring a STATE.md committed to this repo"; exit 0; }
 logs="$dir/.claude/team/logs"
 
 {

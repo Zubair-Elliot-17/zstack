@@ -20,6 +20,8 @@ jobs:
           ! grep -rl 'CLAUDE_PLUGIN_ROOT' "$CLAUDE_HOME"/skills "$CLAUDE_HOME"/agents "$CLAUDE_HOME"/team-templates
       - name: Plugin files are valid JSON
         run: jq -e . .claude-plugin/plugin.json .claude-plugin/marketplace.json hooks/hooks.json
+      - name: Hooks and install.sh behave
+        run: scripts/check-hooks.sh
       - name: Skills are self-consistent (check-skills, doctor runs)
         run: |
           export CLAUDE_HOME="$(mktemp -d)"

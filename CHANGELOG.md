@@ -4,6 +4,11 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed
+- Sprint lane works on a feature branch; only the lead's log counts as a green gate; judge fixes that change logic are re-checked; fix loops are capped; the plan is reviewed after it is drafted.
+- Hooks: work from git worktrees and in any folder with a STATE.md, run on Linux, flag a duplicate or missing Next action, ignore a committed STATE.md, and ask before a merge, a push to `main` or `--no-verify`.
+- The gate check catches `|| true`, `continue-on-error`, `@ts-nocheck` and more; `install.sh` keeps your first backup; an unusable local-review answer is no longer reported as clean.
+
 ### Added
 - `z-reflect` probes a proposed team change on a past task (with and without it, judged blind) before suggesting it, and records rejected ones. Method adapted from [Harness²](https://github.com/google-research/harness2); no code copied.
 

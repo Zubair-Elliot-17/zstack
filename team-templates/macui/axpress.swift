@@ -11,4 +11,4 @@ AXUIElementPerformAction(item, kAXPressAction as CFString)
 usleep(400_000)
 for m in kids(item) { for i in kids(m) where (attr(i, kAXTitleAttribute) as? String) == want {
     print("press", want, AXUIElementPerformAction(i, kAXPressAction as CFString).rawValue); exit(0) } }
-print("not found"); AXUIElementPerformAction(item, kAXCancelAction as CFString)
+print("not found"); AXUIElementPerformAction(item, kAXCancelAction as CFString); exit(1)

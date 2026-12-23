@@ -13,7 +13,9 @@ if [ "$mode" = auto ]; then
   case "$(printf '%s' "$input" | jq -r '.agent_type // empty')" in
     judge|zstack:judge) mode="" ;;
     local-review|zstack:local-review) mode=review ;;
-    *) exit 0 ;;
+    *) # everyone else: ask a human before a merge, a push to main or a skipped hook
+      printf '%s' "$input" | jq -c 'select((.tool_input.command // "") | test("\\bgh +pr +merge\\b|\\bgit\\b[^;&|]*\\bpush\\b[^;&|]*[ :/](main|master)($|[ ;&|])|\\bgit\\b[^;&|]*--no-verify")) | {hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"ask",permissionDecisionReason:"zstack: merging, pushing to main and --no-verify need your OK"}}'
+      exit 0 ;;
   esac
 fi
 
