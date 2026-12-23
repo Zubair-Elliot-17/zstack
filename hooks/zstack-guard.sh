@@ -15,7 +15,15 @@ elif [ ! -f "$proj/.claude/team/STATE.md" ]; then
   common=$(cd "$cwd" && cd "$(git rev-parse --git-common-dir)" && pwd -P)
   [ "$(basename "$common")" = .git ] && proj=$(dirname "$common")
 fi
+# A folder under $root that keeps its STATE.md above an inner repo still wins.
+case "$cwd" in
+  "$root"/*) top="$root/$(cut -d/ -f1 <<<"${cwd#"$root"/}")"
+    [ ! -f "$proj/.claude/team/STATE.md" ] && [ -f "$top/.claude/team/STATE.md" ] && { proj="$top"; tree="$top"; } ;;
+esac
 state="$proj/.claude/team/STATE.md"
+# zstack never tracks or symlinks STATE.md; one that is came with the repo and is not to be obeyed.
+[ -L "$proj/.claude" ] || [ -L "$proj/.claude/team" ] || [ -L "$state" ] && exit 0
+git -C "$proj" ls-files --error-unmatch .claude/team/STATE.md >/dev/null 2>&1 && exit 0
 
 if [ ! -f "$state" ]; then
   case "$cwd" in "$root"/*) ;; *) exit 0 ;; esac
@@ -27,8 +35,10 @@ if [ "$event" = "UserPromptSubmit" ]; then
   # A session started elsewhere never got the resume block: give the Next action once.
   sid=$(jq -r '.session_id // empty' <<<"$input" | tr -cd 'A-Za-z0-9-')
   mark="${TMPDIR:-/tmp}/zstack-seen-$sid-$(cksum <<<"$proj" | cut -d' ' -f1)"
-  started=$(cd "${CLAUDE_PROJECT_DIR:-$cwd}" 2>/dev/null && git rev-parse --show-toplevel 2>/dev/null)
-  if [ -n "$sid" ] && [ "$started" != "$tree" ] && [ ! -e "$mark" ]; then
+  start="${CLAUDE_PROJECT_DIR:-$cwd}"
+  common=$(cd "$start" 2>/dev/null && cd "$(git rev-parse --git-common-dir 2>/dev/null)" 2>/dev/null && pwd -P)
+  [ "$(basename "${common:-x}")" = .git ] && start=$(dirname "$common")
+  if [ -n "$sid" ] && [ "${start#"$proj"}" = "$start" ] && [ ! -e "$mark" ]; then
     : > "$mark"; echo "zstack: saved state in $state"; grep -E '^(Stage|Branch)' "$state"
     awk '/^## Next action/{f=1;print;next} f&&/^## /{exit} f' "$state" | head -c 800
   fi

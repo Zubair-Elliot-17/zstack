@@ -8,15 +8,17 @@ fail=0
 bad() { echo "FAIL: $*"; fail=1; }
 
 ask() { jq -n --arg c "$1" '{tool_input:{command:$c}}' | "$src/hooks/git-readonly.sh" auto | grep -q '"ask"'; }
-for c in 'gh pr merge 4 --squash' 'git push origin main' 'git push -q origin abc123:main' 'cd x && git push -f origin HEAD:master' 'git commit --no-verify -m x'; do
+for c in 'gh pr merge 4 --squash' 'git push origin main' 'git push -q origin abc123:main' 'cd x && git push -f origin HEAD:master' 'git commit --no-verify -m x' 'git push origin +main' 'git push origin "main"' $'git push origin main\necho done' 'git commit -n -m x' 'git push --all'; do
   ask "$c" || bad "no ask for: $c"
 done
-for c in 'git push origin feat/main-menu' 'git push -u origin feat/x' 'git log main' 'npm test'; do
+for c in 'git push origin feat/main-menu' 'git push -u origin feat/x' 'git log main' 'npm test' $'git push -u origin feat/x\ngh pr create --base main --fill' 'git commit -m "ask before push to main now"' 'git push origin feat/main'; do
   ask "$c" && bad "asked for: $c"
 done
 
 g() { git -C "$t/p" -c user.name=t -c user.email=t@t "$@"; }
 git init -q "$t/p"; echo .claude/ > "$t/p/.gitignore"; g add -A; g commit -qm x; g worktree add -q "$t/p-wt" -b wt
+bare() { jq -n --arg d "$1" '{cwd:$d,tool_input:{command:"git push"}}' | "$src/hooks/git-readonly.sh" auto | grep -q '"ask"'; }
+g branch -M main; bare "$t/p" || bad "no ask for a bare push on main"; bare "$t/p-wt" && bad "asked for a bare push on a branch"
 mkdir -p "$t/p/.claude/team"; printf 'Stage: build\n\n## Next action\nship it\n' > "$t/p/.claude/team/STATE.md"
 hook() { jq -n --arg e "$1" --arg d "$2" '{hook_event_name:$e,cwd:$d,session_id:"s1"}' | CLAUDE_PROJECT_DIR="${3:-$2}" "$src/hooks/zstack-guard.sh" 2>&1; }
 touch -t 202001010000 "$t/p/.claude/team/STATE.md"; echo y > "$t/p-wt/f"

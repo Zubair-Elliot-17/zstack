@@ -31,7 +31,8 @@ for f in "$tmp"/f.*; do
   LOCAL_LLM_MODEL="$model" LOCAL_LLM_MAX_TOKENS=500 "$(dirname "$0")/local-llm" "$prompt" < "$f" > "$tmp/one" ||
     { echo "ollama-review: model call failed on ${name#diff --git }; the judge covers it"; continue; }
   # An empty or free-form answer is not a clean review.
-  grep -qiE '(BUG|TEST|STYLE)\**:? |no findings' "$tmp/one" ||
+  sed -E 's/^[[:space:]]*([-*]|[0-9]+[.)])?[[:space:]]*\**(BUG|TEST|STYLE)\**:?[[:space:]]+/\2 /' "$tmp/one" |
+    grep -qiE '^(BUG|TEST|STYLE) [^ ]*[./:]|^[[:space:]]*no findings[[:space:].]*$' ||
     { echo "ollama-review: unusable answer for ${name#diff --git }; the judge covers it"; continue; }
   # Keep only finding lines (the model sometimes thinks aloud or adds bullets), one per file:line, at most 5 per file.
   sed -E 's/^[[:space:]]*([-*]|[0-9]+[.)])?[[:space:]]*\**(BUG|TEST|STYLE)\**:?[[:space:]]+/\2 /' "$tmp/one" |

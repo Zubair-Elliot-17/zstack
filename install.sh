@@ -13,7 +13,9 @@ for dir in skills agents team-templates hooks scripts; do
     mkdir -p "$(dirname "$target")"
     # ${CLAUDE_PLUGIN_ROOT} only expands inside a plugin, so point it at the install folder here.
     sed "s#\${CLAUDE_PLUGIN_ROOT}#$esc#g" "$src/$dir/$f" > "$tmp"
-    if [ -f "$target" ] && [ ! -e "$target.bak" ] && ! cmp -s "$tmp" "$target"; then cp "$target" "$target.bak"; fi
+    if [ -f "$target" ] && ! cmp -s "$tmp" "$target"; then
+      bak="$target.bak"; [ ! -e "$bak" ] || bak="$bak.$(date +%s)"; cp "$target" "$bak"
+    fi
     cp "$tmp" "$target"; chmod 644 "$target"; [ ! -x "$src/$dir/$f" ] || chmod +x "$target"
   done
 done

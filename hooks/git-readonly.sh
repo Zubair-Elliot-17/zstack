@@ -14,7 +14,20 @@ if [ "$mode" = auto ]; then
     judge|zstack:judge) mode="" ;;
     local-review|zstack:local-review) mode=review ;;
     *) # everyone else: ask a human before a merge, a push to main or a skipped hook
-      printf '%s' "$input" | jq -c 'select((.tool_input.command // "") | test("\\bgh +pr +merge\\b|\\bgit\\b[^;&|]*\\bpush\\b[^;&|]*[ :/](main|master)($|[ ;&|])|\\bgit\\b[^;&|]*--no-verify")) | {hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"ask",permissionDecisionReason:"zstack: merging, pushing to main and --no-verify need your OK"}}'
+      cmd=$(printf '%s' "$input" | jq -r '.tool_input.command // empty')
+      # "git <global opts> <subcommand>", so words inside a commit message don't count.
+      g='(^|[;&|(]|\n)[[:space:]]*([A-Za-z_]+=[^ ]* +)*git( +-[Cc] +[^ ]+)* +'
+      risky=$(jq -rn --arg c "$cmd" --arg g "$g" '$c |
+        test("\\bgh +pr +merge\\b") or
+        test($g + "push\\b[^;&|\\n]*([ :+\"\u0027]|refs/heads/)(main|master)($|[\\s;&|\"\u0027)])") or
+        test($g + "push\\b[^;&|\\n]* --(all|mirror|no-verify)\\b") or
+        test($g + "commit\\b[^;&|\\n\"\u0027]* (--no-verify|-n)($|[\\s;&|])")')
+      # A push that names no branch goes to the current one.
+      bare='git( +-C +[^ ]+)? +push( +-[^ ]+)*( +[A-Za-z0-9_.-]+( +HEAD)?)?[[:space:]]*($|[;&|])'
+      if [ "$risky" != true ] && [[ "$cmd" =~ $bare ]]; then
+        case "$(git -C "$(printf '%s' "$input" | jq -r '.cwd // "."')" branch --show-current 2>/dev/null)" in main|master) risky=true ;; esac
+      fi
+      [ "$risky" = true ] && jq -nc '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"ask",permissionDecisionReason:"zstack: merging, pushing to main and skipping hooks need your OK"}}'
       exit 0 ;;
   esac
 fi

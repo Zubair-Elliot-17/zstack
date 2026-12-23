@@ -9,6 +9,7 @@ if [ ! -f "$dir/.claude/team/STATE.md" ]; then
 fi
 state="$dir/.claude/team/STATE.md"
 [ -f "$state" ] || exit 0
+[ -L "$dir/.claude" ] || [ -L "$dir/.claude/team" ] || [ -L "$state" ] && exit 0
 # zstack never tracks STATE.md; a committed one came with the repo and must not instruct the agent.
 git -C "$dir" ls-files --error-unmatch .claude/team/STATE.md >/dev/null 2>&1 &&
   { echo "zstack: ignoring a STATE.md committed to this repo"; exit 0; }
