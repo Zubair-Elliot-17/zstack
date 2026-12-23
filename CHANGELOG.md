@@ -4,6 +4,11 @@ All notable changes are listed here. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed (second review round)
+- The ask-before-merge check now parses commands (`hooks/ask-risky.py`, needs `python3`): it catches `--no-verify`/`-n` after a message and more ways to push `main` or merge, without prompting on text that only mentions them.
+- Checkpoint ignores git-ignored files; resume shows the newest log lines and skips committed team files; a "Next action:" appended mid-line is flagged.
+- Quick lane re-verifies the final commit; mutation runs in a throwaway clone; the last review gate has an exit; no merge without a review of the head.
+
 ### Changed
 - `local-review` is opt-in; the pre-PR review is `judge`. macOS QA steps moved to `skills/z-test/macos.md`; research only for real questions; one probe per sprint.
 - README and `doctor` say what zstack requires and that it pushes and opens PRs by default; the tester no longer needs a `timeout` command.

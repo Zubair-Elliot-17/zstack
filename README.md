@@ -16,7 +16,7 @@ It's built from plain Markdown skills and agent definitions. You can read each o
 
 ## Quick start
 
-You need [Claude Code](https://docs.claude.com/en/docs/claude-code), `git`, `gh` (logged in) and `jq`. No other skill or tool is needed. Your project needs a GitHub remote and at least one commit.
+You need [Claude Code](https://docs.claude.com/en/docs/claude-code), `git`, `gh` (logged in), `jq` and `python3`. No other skill or tool is needed. Your project needs a GitHub remote and at least one commit.
 
 ```bash
 claude plugin marketplace add Zubair-Elliot-17/zstack
@@ -31,9 +31,9 @@ Then, inside Claude Code:
 > /zstack:z build a habit tracker with streaks
 ```
 
-`/zstack:z` creates `.claude/team/STATE.md` (kept out of git), picks the full sprint or the quick lane, and starts working. Close the terminal whenever you like: a new session loads the saved state automatically, and `/zstack:z` resumes at the *Next action*. For a one-off fix, `/zstack:z-iterate fix the login redirect` goes straight to a verified PR. Run `/zstack:z doctor` to check requirements and optional tools. Hooks, Linux notes and optional tools are under [Install](#install). (Skill names below are shown without the `zstack:` prefix.)
+`/zstack:z` creates `.claude/team/STATE.md` (kept out of git), picks the full sprint or the quick lane, and starts working. Close the terminal whenever you like: a new session loads the saved state automatically, and `/zstack:z` resumes at the *Next action*. For a one-off fix, `/zstack:z-iterate fix the footer overlap on mobile` goes straight to a verified PR. Run `/zstack:z doctor` to check requirements and optional tools. Hooks, Linux notes and optional tools are under [Install](#install). (Skill names below are shown without the `zstack:` prefix.)
 
-**It works without asking by default** (`Autonomy: full`): it commits, pushes a feature branch and opens a PR on its own. Merging and deploying still need your OK. Say "guided" to approve each step. The `researcher` also opens a few browser tabs to show its sources.
+**It decides and delivers by default** (`Autonomy: full`; Claude Code's own permission prompts still apply, so use `claude --permission-mode auto` to run unattended): it commits, pushes a feature branch and opens a PR on its own. Merging and deploying still need your OK. Say "guided" to approve each step. The `researcher` also opens a few browser tabs to show its sources. A full sprint runs several agents, mostly on your main model, so try a small `/zstack:z-iterate` fix first.
 
 ---
 
@@ -45,6 +45,7 @@ Then, inside Claude Code:
 zstack requires:
   present   git                    branches, PRs
   present   jq                     hooks (guards and checkpoint nudges are off without it)
+  present   python3                asks before merge or push to main
   present   gh login               PRs and sync
 zstack optional tools (built-in steps cover anything missing):
   present   gstack                 /office-hours, /ship, /qa-only, /retro...

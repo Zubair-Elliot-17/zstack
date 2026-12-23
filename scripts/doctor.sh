@@ -9,6 +9,7 @@ check() { if "${@:3}" >/dev/null 2>&1; then row present "$1" "$2"; else row miss
 echo "zstack requires:"
 check git "branches, PRs" have git
 check jq "hooks (guards and checkpoint nudges are off without it)" have jq
+check python3 "asks before merge or push to main" have python3
 check "gh login" "PRs and sync" gh auth status
 echo "zstack optional tools (built-in steps cover anything missing):"
 check gstack "/office-hours, /ship, /qa-only, /retro..." test -d "$home/skills/gstack"

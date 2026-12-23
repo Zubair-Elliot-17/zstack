@@ -36,5 +36,5 @@ Add these hooks to $dest/settings.json (merge with any hooks you already have):
 The PreToolUse entry is what keeps the judge and local-review roles read-only (it replaces the old per-agent hook), so do not skip it.
 Do not also install the plugin: you would get every hook and role twice.
 
-Then open a project under ~/claude-work/projects (or set ZSTACK_PROJECTS) and type /z.
+Then open any git project and type /z. (Set ZSTACK_PROJECTS to your projects folder to be reminded there.)
 MSG

@@ -53,8 +53,7 @@ After three failed hypotheses, stop and report what you ruled out instead of gue
 2. `git status --porcelain` must be empty (commit test files too). Run the `Verify:` commands on the branch head and read the output.
 3. Check README, docs and CHANGELOG against the diff.
 4. Run the pre-PR review (`/z` rules), unless z-review or z-iterate already ran it and only re-checked fixes were added since.
-5. Push the feature branch; open the PR with what changed, why, and each acceptance criterion as PASS / MANUAL-PASS / CARRIED @ sha. Pending manual rows go in a `- [ ]` list; keep the PR draft while any are pending.
-6. Triage review findings once: correctness, data loss, security and concurrency are fixed now; the rest go to `TODOS.md`.
+5. Push the feature branch; open the PR with what changed, why, and each acceptance criterion as PASS / MANUAL-PASS / CARRIED @ sha. Add a `Review: judge @<sha>, re-check @<sha> | none needed` line. Pending manual rows go in a `- [ ]` list; keep the PR draft while any are pending.
 
 ## Learnings
 (Optional upgrade: gstack `gstack-learnings-search` and `/learn`.) Keep `.claude/team/learnings.md`: one line per lesson, `cue: <when it applies> | lesson: <what to do> | evidence: <SHA, log entry or PR>`. No evidence, no lesson; replace a lesson that later evidence contradicts. Read it at the start of every sprint and paste the lines that touch a task into that role's brief. Append to it in Reflect.

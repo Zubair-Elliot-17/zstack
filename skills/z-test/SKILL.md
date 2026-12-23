@@ -10,7 +10,7 @@ description: zstack stage 5. Prove the change works for real — a report-only Q
 1. Start the app or point at a preview URL. Run "QA" from `${CLAUDE_PLUGIN_ROOT}/skills/z/FALLBACKS.md` on the changed behaviour (gstack `/qa-only` instead, if installed; report only, as a fixing QA run would break the one-writer rule).
    First re-run `Verify:` on HEAD, and the `tester` on criteria whose files changed since their SHA.
    **UI checks** (any page change; many UI bugs show up only on a phone or in Safari):
-   - Widths 1440, 390 and 320; Chromium and WebKit. Needs Playwright with WebKit (`pip install playwright && playwright install webkit`; launch with `p.webkit.launch()`).
+   - Widths 1440, 390 and 320; Chromium and WebKit. Needs Playwright with WebKit (`pip install playwright && playwright install chromium webkit`; launch with `p.webkit.launch()`).
    - A full-page screenshot of every section plus the console log on both engines; no horizontal overflow at phone widths; reduced motion still usable.
    - Compare with the same shots from main, so a change in one section that breaks another (a CSS class reused in two sections is the classic case) is caught before the user sees it.
    - Look at the screenshots yourself before calling it done; list their paths in the QA report.

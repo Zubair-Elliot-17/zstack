@@ -23,7 +23,7 @@ esac
 state="$proj/.claude/team/STATE.md"
 # zstack never tracks or symlinks STATE.md; one that is came with the repo and is not to be obeyed.
 [ -L "$proj/.claude" ] || [ -L "$proj/.claude/team" ] || [ -L "$state" ] && exit 0
-git -C "$proj" ls-files --error-unmatch .claude/team/STATE.md >/dev/null 2>&1 && exit 0
+[ -n "$(git -C "$proj" ls-files ':(icase).claude/team' 2>/dev/null)" ] && exit 0
 
 if [ ! -f "$state" ]; then
   case "$cwd" in "$root"/*) ;; *) exit 0 ;; esac
@@ -43,7 +43,7 @@ if [ "$event" = "UserPromptSubmit" ]; then
     awk '/^## Next action/{f=1;print;next} f&&/^## /{exit} f' "$state" | head -c 800
   fi
   n=$(grep -c '^## Next action' "$state")
-  if [ "$n" != 1 ] || grep -q '^Next action:' "$state"; then
+  if [ "$n" != 1 ] || grep -qi 'next action:' "$state"; then
     echo "zstack: STATE.md needs exactly one '## Next action' section (found $n); overwrite it, never append another."
   fi
 fi
@@ -51,8 +51,15 @@ fi
 age=$(( ( $(date +%s) - $(stat -c %Y "$state" 2>/dev/null || stat -f %m "$state") ) / 60 ))
 [ "$age" -lt 30 ] && exit 0
 # only due if project files changed since the last checkpoint
-changed=$(find "$tree" -newer "$state" -type f -not -path '*/node_modules/*' -not -path '*/.git/*' \
-  -not -path '*/.claude/team/*' -not -path '*/dist/*' -not -path '*/.venv/*' -not -path '*/.next/*' -print -quit 2>/dev/null)
+if git -C "$tree" rev-parse --git-dir >/dev/null 2>&1; then
+  # Ignored files (build output, logs) are not work to checkpoint.
+  # find gets the whole list in batches; a directory entry (nested repo) is searched too.
+  changed=$(cd "$tree" && git ls-files -z -co --exclude-standard 2>/dev/null |
+    xargs -0 sh -c 's=$1; shift; [ $# -eq 0 ] || find "$@" -newer "$s" -type f -not -path ".claude/team/*" -not -path "*/.git/*"' sh "$state" 2>/dev/null | head -1)
+else
+  changed=$(find "$tree" -newer "$state" -type f -not -path '*/node_modules/*' -not -path '*/.git/*' \
+    -not -path '*/.claude/team/*' -not -path '*/dist/*' -not -path '*/.venv/*' -not -path '*/.next/*' -print -quit 2>/dev/null)
+fi
 [ -z "$changed" ] && exit 0
 msg="Checkpoint due: STATE.md last saved ${age} min ago. Checkpoint now (see Checkpoints in ${CLAUDE_PLUGIN_ROOT:-${CLAUDE_HOME:-$HOME/.claude}}/skills/z/README.md): update STATE.md + your role logs, then a local WIP commit (not on main, no push)."
 if [ "$event" = "Stop" ]; then

@@ -25,7 +25,7 @@ The lead picks the lightest that fits:
 3. **Team**: only when work splits into separate file areas that can be built in parallel (`frontend-dev` + `backend-dev` + `tester`). Needs Claude Code agent teams enabled. Give each teammate its goal, the files it owns and its deliverable, and have it send its plan to the lead for a "go" before it edits anything.
 
 ## Checkpoints
-After every stage or big task, and at least every 30 minutes: update STATE.md (overwrite the header and *Next action*; never append a second one) and the role logs, make a local `wip: <what>` commit on a feature branch (never on main, no push without asking), and tell the user one line: what is saved, what is next.
+After every stage or big task, and at least every 30 minutes: update STATE.md (overwrite the header and *Next action*; never append a second one) and the role logs, once the feature branch exists, make a local `wip: <what>` commit on it (never on main, no push without asking), and tell the user one line: what is saved, what is next.
 
 ## Files
 - `.claude/team/STATE.md` — single source of truth for where we are (lead only).
